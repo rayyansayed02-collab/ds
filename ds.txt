@@ -1,0 +1,1331 @@
+import { useState } from "react";
+
+const accent = "#00ff9d";
+const bg = "#0a0e1a";
+const card = "#111827";
+const border = "#1e2d40";
+const text = "#e2e8f0";
+const dim = "#64748b";
+const highlight = "#0ff";
+
+const sections = [
+  {
+    id: "intro",
+    title: "1. Stack — Definition & Concept",
+    icon: "📚",
+    content: [
+      {
+        type: "definition",
+        text: "A Stack is a linear data structure that follows the LIFO (Last In, First Out) principle — the element inserted last is the first one to be removed.",
+      },
+      {
+        type: "analogy",
+        text: "Real-life analogy: A stack of plates. You add (push) plates on top and remove (pop) from the top only.",
+      },
+      {
+        type: "properties",
+        items: [
+          "Only one end (TOP) is used for all operations",
+          "Insertion = PUSH | Deletion = POP",
+          "Follows LIFO / FILO (First In, Last Out)",
+          "Top pointer tracks the most recent element",
+        ],
+      },
+    ],
+  },
+  {
+    id: "adt",
+    title: "2. Stack as an ADT",
+    icon: "🔷",
+    content: [
+      {
+        type: "text",
+        text: "An Abstract Data Type (ADT) defines the behavior (operations) without specifying the implementation.",
+      },
+      {
+        type: "adt_ops",
+        items: [
+          { op: "push(x)", desc: "Insert element x onto the stack" },
+          { op: "pop()", desc: "Remove and return the top element" },
+          { op: "peek() / top()", desc: "Return top element without removing it" },
+          { op: "isEmpty()", desc: "Returns true if stack has no elements" },
+          { op: "isFull()", desc: "Returns true if stack is at max capacity (array impl.)" },
+          { op: "size()", desc: "Returns the number of elements in the stack" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "array-impl",
+    title: "3. Array Implementation",
+    icon: "🗃️",
+    content: [
+      {
+        type: "text",
+        text: "Stack is implemented using a fixed-size array. A variable TOP keeps track of the index of the topmost element. Initially TOP = -1.",
+      },
+      {
+        type: "code",
+        label: "Structure Declaration (C)",
+        code: `#define MAX 100
+
+struct Stack {
+    int arr[MAX];
+    int top;
+};
+
+// Initialize
+void init(struct Stack *s) {
+    s->top = -1;
+}`,
+      },
+      {
+        type: "algo",
+        label: "PUSH Algorithm",
+        steps: [
+          "START",
+          "Check if top == MAX-1 → if YES, print 'Stack Overflow' and EXIT",
+          "Increment top: top = top + 1",
+          "Insert element: arr[top] = x",
+          "STOP",
+        ],
+        code: `void push(struct Stack *s, int x) {
+    if (s->top == MAX - 1) {
+        printf("Stack Overflow");
+        return;
+    }
+    s->top++;
+    s->arr[s->top] = x;
+}`,
+      },
+      {
+        type: "algo",
+        label: "POP Algorithm",
+        steps: [
+          "START",
+          "Check if top == -1 → if YES, print 'Stack Underflow' and EXIT",
+          "Store top element: x = arr[top]",
+          "Decrement top: top = top - 1",
+          "Return x",
+          "STOP",
+        ],
+        code: `int pop(struct Stack *s) {
+    if (s->top == -1) {
+        printf("Stack Underflow");
+        return -1;
+    }
+    int x = s->arr[s->top];
+    s->top--;
+    return x;
+}`,
+      },
+      {
+        type: "algo",
+        label: "PEEK / TOP Algorithm",
+        steps: [
+          "START",
+          "Check if top == -1 → if YES, print 'Stack Empty' and EXIT",
+          "Return arr[top] without changing top",
+          "STOP",
+        ],
+        code: `int peek(struct Stack *s) {
+    if (s->top == -1) {
+        printf("Stack is Empty");
+        return -1;
+    }
+    return s->arr[s->top];
+}`,
+      },
+      {
+        type: "algo",
+        label: "isEmpty & isFull",
+        code: `int isEmpty(struct Stack *s) {
+    return s->top == -1;   // returns 1 (true) if empty
+}
+
+int isFull(struct Stack *s) {
+    return s->top == MAX - 1; // returns 1 (true) if full
+}`,
+      },
+    ],
+  },
+  {
+    id: "linked-impl",
+    title: "4. Linked List Implementation",
+    icon: "🔗",
+    content: [
+      {
+        type: "text",
+        text: "Dynamic implementation — no size limit. Each node contains data and a pointer to the next node. TOP always points to the head of the linked list.",
+      },
+      {
+        type: "code",
+        label: "Node Structure",
+        code: `struct Node {
+    int data;
+    struct Node *next;
+};
+
+struct Node *top = NULL;`,
+      },
+      {
+        type: "algo",
+        label: "PUSH (Linked List)",
+        steps: [
+          "START",
+          "Create a new node, assign data",
+          "Point new node's next to current TOP",
+          "Update TOP = new node",
+          "STOP",
+        ],
+        code: `void push(int x) {
+    struct Node *newNode = malloc(sizeof(struct Node));
+    newNode->data = x;
+    newNode->next = top;
+    top = newNode;
+}`,
+      },
+      {
+        type: "algo",
+        label: "POP (Linked List)",
+        steps: [
+          "START",
+          "If top == NULL → print 'Underflow', EXIT",
+          "Store top->data in temp variable",
+          "Move top to top->next",
+          "Free old node",
+          "Return temp",
+          "STOP",
+        ],
+        code: `int pop() {
+    if (top == NULL) {
+        printf("Stack Underflow");
+        return -1;
+    }
+    int val = top->data;
+    struct Node *temp = top;
+    top = top->next;
+    free(temp);
+    return val;
+}`,
+      },
+    ],
+  },
+  {
+    id: "expressions",
+    title: "5. Expression Notations",
+    icon: "🔢",
+    content: [
+      {
+        type: "text",
+        text: "This is a VERY important topic for exams. Three notations to know:",
+      },
+      {
+        type: "notations",
+        items: [
+          {
+            name: "Infix",
+            desc: "Operator between operands",
+            example: "A + B",
+          },
+          {
+            name: "Prefix (Polish)",
+            desc: "Operator before operands",
+            example: "+ A B",
+          },
+          {
+            name: "Postfix (Reverse Polish)",
+            desc: "Operator after operands",
+            example: "A B +",
+          },
+        ],
+      },
+      {
+        type: "precedence_table",
+        label: "Operator Precedence & Associativity (Memorize This!)",
+        rows: [
+          { op: "^ or **", prec: "Highest (3)", assoc: "Right to Left" },
+          { op: "* /  %", prec: "High (2)", assoc: "Left to Right" },
+          { op: "+ -", prec: "Low (1)", assoc: "Left to Right" },
+          { op: "( )", prec: "Lowest (0)", assoc: "—" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "infix-postfix",
+    title: "6. Infix to Postfix Conversion",
+    icon: "➡️",
+    content: [
+      {
+        type: "algo",
+        label: "Algorithm — Infix to Postfix",
+        steps: [
+          "Scan expression left to right",
+          "If operand → add to OUTPUT directly",
+          "If '(' → PUSH onto stack",
+          "If ')' → POP and output until '(' is found, discard '('",
+          "If operator → POP and output all operators with GREATER or EQUAL precedence, then PUSH current operator",
+          "After scanning → POP all remaining stack elements to OUTPUT",
+        ],
+        code: `// Pseudo-code: Infix to Postfix
+BEGIN
+  Initialize stack S, output string OUT = ""
+  FOR each token T in infix expression:
+    IF T is operand:
+        OUT = OUT + T
+    ELSE IF T == '(':
+        PUSH(S, T)
+    ELSE IF T == ')':
+        WHILE top(S) != '(':
+            OUT = OUT + POP(S)
+        POP(S)   // discard '('
+    ELSE (T is operator):
+        WHILE S is not empty AND
+              precedence(top(S)) >= precedence(T):
+            OUT = OUT + POP(S)
+        PUSH(S, T)
+  END FOR
+  WHILE S is not empty:
+      OUT = OUT + POP(S)
+  RETURN OUT
+END`,
+      },
+      {
+        type: "trace",
+        label: "Worked Example: A + B * C - D  →  Postfix",
+        expr: "A + B * C - D",
+        headers: ["Symbol", "Stack", "Output"],
+        rows: [
+          ["A", "empty", "A"],
+          ["+", "+", "A"],
+          ["B", "+", "AB"],
+          ["*", "+ *", "AB"],
+          ["C", "+ *", "ABC"],
+          ["-", "-", "ABC*+"],
+          ["D", "-", "ABC*+D"],
+          ["END", "empty", "ABC*+D-"],
+        ],
+        result: "ABC*+D-",
+      },
+      {
+        type: "trace",
+        label: "Example with parentheses: (A + B) * (C - D)  →  Postfix",
+        headers: ["Symbol", "Stack", "Output"],
+        rows: [
+          ["(", "(", ""],
+          ["A", "(", "A"],
+          ["+", "( +", "A"],
+          ["B", "( +", "AB"],
+          [")", "empty", "AB+"],
+          ["*", "*", "AB+"],
+          ["(", "* (", "AB+"],
+          ["C", "* (", "AB+C"],
+          ["-", "* ( -", "AB+C"],
+          ["D", "* ( -", "AB+CD"],
+          [")", "*", "AB+CD-"],
+          ["END", "empty", "AB+CD-*"],
+        ],
+        result: "AB+CD-*",
+      },
+    ],
+  },
+  {
+    id: "postfix-eval",
+    title: "7. Postfix Expression Evaluation",
+    icon: "🧮",
+    content: [
+      {
+        type: "algo",
+        label: "Algorithm — Evaluate Postfix",
+        steps: [
+          "Scan expression left to right",
+          "If operand → PUSH onto stack",
+          "If operator → POP two operands (op2 = POP, op1 = POP)",
+          "Apply operator: result = op1 OP op2",
+          "PUSH result back onto stack",
+          "After scanning → POP and return the final result",
+        ],
+        code: `// Pseudo-code: Evaluate Postfix Expression
+BEGIN
+  Initialize stack S
+  FOR each token T in postfix expression:
+    IF T is operand:
+        PUSH(S, T)
+    ELSE (T is operator):
+        op2 = POP(S)
+        op1 = POP(S)
+        result = op1  T  op2  // apply operator
+        PUSH(S, result)
+  END FOR
+  RETURN POP(S)   // final answer
+END`,
+      },
+      {
+        type: "trace",
+        label: "Evaluate: 5 3 2 * + 8 -  →  (5 + 3*2) - 8 = 3",
+        headers: ["Token", "Stack", "Action"],
+        rows: [
+          ["5", "5", "Push 5"],
+          ["3", "5, 3", "Push 3"],
+          ["2", "5, 3, 2", "Push 2"],
+          ["*", "5, 6", "Pop 3,2 → 3*2=6, Push 6"],
+          ["+", "11", "Pop 5,6 → 5+6=11, Push 11"],
+          ["8", "11, 8", "Push 8"],
+          ["-", "3", "Pop 11,8 → 11-8=3, Push 3"],
+        ],
+        result: "Result = 3 ✓",
+      },
+    ],
+  },
+  {
+    id: "infix-prefix",
+    title: "8. Infix to Prefix Conversion",
+    icon: "⬅️",
+    content: [
+      {
+        type: "algo",
+        label: "Algorithm — Infix to Prefix",
+        steps: [
+          "REVERSE the infix expression",
+          "Swap '(' with ')' and vice versa in the reversed string",
+          "Apply Infix to Postfix algorithm on the modified string",
+          "(Note: for same precedence, pop only if STRICTLY GREATER when right-associative)",
+          "REVERSE the resulting postfix string to get PREFIX",
+        ],
+        code: `// Pseudo-code: Infix to Prefix
+BEGIN
+  rev_expr = REVERSE(infix_expression)
+  swap '(' ↔ ')' in rev_expr
+  postfix = InfixToPostfix(rev_expr)
+  prefix = REVERSE(postfix)
+  RETURN prefix
+END`,
+      },
+      {
+        type: "trace",
+        label: "Example: A + B * C  →  Prefix",
+        headers: ["Step", "Result"],
+        rows: [
+          ["Original Infix", "A + B * C"],
+          ["Reverse", "C * B + A"],
+          ["Apply Postfix Algo", "CB*A+"],
+          ["Reverse → PREFIX", "+ A * B C"],
+        ],
+        result: "+ A * B C",
+      },
+    ],
+  },
+  {
+    id: "prefix-eval",
+    title: "9. Prefix Expression Evaluation",
+    icon: "🔁",
+    content: [
+      {
+        type: "algo",
+        label: "Algorithm — Evaluate Prefix",
+        steps: [
+          "Scan the prefix expression from RIGHT to LEFT",
+          "If operand → PUSH onto stack",
+          "If operator → POP two operands (op1 = POP, op2 = POP)",
+          "Apply: result = op1 OP op2",
+          "PUSH result back",
+          "Return final POP as result",
+        ],
+        code: `// Pseudo-code: Evaluate Prefix Expression
+BEGIN
+  Initialize stack S
+  Scan prefix expression from RIGHT to LEFT
+  FOR each token T:
+    IF T is operand:
+        PUSH(S, T)
+    ELSE (T is operator):
+        op1 = POP(S)
+        op2 = POP(S)
+        result = op1  T  op2
+        PUSH(S, result)
+  END FOR
+  RETURN POP(S)
+END`,
+      },
+    ],
+  },
+  {
+    id: "balanced",
+    title: "10. Balanced Parentheses Check",
+    icon: "⚖️",
+    content: [
+      {
+        type: "algo",
+        label: "Algorithm — Check Balanced Brackets",
+        steps: [
+          "Scan expression left to right",
+          "If opening bracket { ( [ } → PUSH onto stack",
+          "If closing bracket → if stack is empty → UNBALANCED",
+          "POP from stack → if popped doesn't match current closing → UNBALANCED",
+          "After scanning → if stack is empty → BALANCED, else UNBALANCED",
+        ],
+        code: `// Pseudo-code: Balanced Parentheses
+BEGIN
+  Initialize stack S
+  FOR each character C in expression:
+    IF C is '(' or '[' or '{':
+        PUSH(S, C)
+    ELSE IF C is ')' or ']' or '}':
+        IF isEmpty(S):
+            RETURN "UNBALANCED"
+        top = POP(S)
+        IF (C==')' AND top!='(') OR
+           (C==']' AND top!='[') OR
+           (C=='}' AND top!='{'):
+            RETURN "UNBALANCED"
+  END FOR
+  IF isEmpty(S):
+      RETURN "BALANCED"
+  ELSE:
+      RETURN "UNBALANCED"
+END`,
+      },
+      {
+        type: "trace",
+        label: "Example: { ( A + B ) * [ C - D ] }",
+        headers: ["Symbol", "Stack", "Status"],
+        rows: [
+          ["{", "{", "Push {"],
+          ["(", "{ (", "Push ("],
+          ["A,+,B", "{ (", "Operands/operators skip"],
+          [")", "{", "Pop ( → matches ) ✓"],
+          ["[", "{ [", "Push ["],
+          ["C,-,D", "{ [", "Skip"],
+          ["]", "{", "Pop [ → matches ] ✓"],
+          ["}", "empty", "Pop { → matches } ✓"],
+        ],
+        result: "BALANCED ✓",
+      },
+    ],
+  },
+  {
+    id: "applications",
+    title: "11. Applications of Stack",
+    icon: "🚀",
+    content: [
+      {
+        type: "applications_list",
+        items: [
+          {
+            name: "Expression Conversion",
+            desc: "Infix ↔ Postfix ↔ Prefix conversions",
+          },
+          {
+            name: "Expression Evaluation",
+            desc: "Evaluating Postfix and Prefix expressions",
+          },
+          {
+            name: "Balanced Parentheses",
+            desc: "Syntax checking in compilers",
+          },
+          {
+            name: "Function Call Management",
+            desc: "Call stack — stores return addresses & local variables",
+          },
+          {
+            name: "Recursion",
+            desc: "OS uses a stack to manage recursive function calls",
+          },
+          {
+            name: "Undo/Redo Operations",
+            desc: "Text editors use stack to track changes",
+          },
+          {
+            name: "Browser Back/Forward",
+            desc: "Web browsers use stack to track visited pages",
+          },
+          {
+            name: "DFS (Graph/Tree)",
+            desc: "Depth-First Search uses a stack explicitly or via recursion",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "complexity",
+    title: "12. Time & Space Complexity",
+    icon: "⏱️",
+    content: [
+      {
+        type: "complexity_table",
+        rows: [
+          { op: "Push", time: "O(1)", space: "O(1)" },
+          { op: "Pop", time: "O(1)", space: "O(1)" },
+          { op: "Peek/Top", time: "O(1)", space: "O(1)" },
+          { op: "isEmpty", time: "O(1)", space: "O(1)" },
+          { op: "Search", time: "O(n)", space: "O(1)" },
+          { op: "Space (n elements)", time: "—", space: "O(n)" },
+        ],
+      },
+      {
+        type: "text",
+        text: "All core stack operations (push, pop, peek) run in O(1) — constant time. This makes stacks highly efficient.",
+      },
+    ],
+  },
+  {
+    id: "quickrev",
+    title: "13. Quick Revision — Exam Tips",
+    icon: "⚡",
+    content: [
+      {
+        type: "tips",
+        items: [
+          "LIFO = Last In First Out (always write this in definition)",
+          "TOP = -1 means stack is EMPTY (array implementation)",
+          "TOP = MAX-1 means stack is FULL → Overflow",
+          "In Postfix eval: ALWAYS pop op2 first, then op1 → result = op1 OP op2",
+          "In Prefix eval: scan RIGHT to LEFT, pop op1 first, then op2",
+          "Infix to Prefix = Reverse → Apply Postfix algo → Reverse result",
+          "Parentheses check: only push OPENING brackets",
+          "Precedence: ^ > * / % > + -",
+          "^ is RIGHT associative (don't pop equal precedence while scanning right)",
+          "All basic stack ops = O(1) time complexity",
+        ],
+      },
+    ],
+  },
+];
+
+function CodeBlock({ code }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div style={{ position: "relative", marginTop: 12 }}>
+      <pre
+        style={{
+          background: "#060d1a",
+          border: `1px solid ${border}`,
+          borderLeft: `3px solid ${accent}`,
+          borderRadius: 8,
+          padding: "14px 16px",
+          fontSize: 13,
+          color: "#a8d8a8",
+          overflowX: "auto",
+          lineHeight: 1.65,
+          fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
+          margin: 0,
+        }}
+      >
+        {code}
+      </pre>
+      <button
+        onClick={() => {
+          navigator.clipboard.writeText(code);
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1500);
+        }}
+        style={{
+          position: "absolute",
+          top: 8,
+          right: 8,
+          background: copied ? accent : "transparent",
+          border: `1px solid ${copied ? accent : border}`,
+          color: copied ? "#000" : dim,
+          borderRadius: 4,
+          padding: "2px 8px",
+          fontSize: 11,
+          cursor: "pointer",
+          transition: "all 0.2s",
+        }}
+      >
+        {copied ? "✓" : "copy"}
+      </button>
+    </div>
+  );
+}
+
+function AlgoSteps({ steps }) {
+  return (
+    <div style={{ marginTop: 10 }}>
+      {steps.map((s, i) => (
+        <div
+          key={i}
+          style={{
+            display: "flex",
+            alignItems: "flex-start",
+            gap: 10,
+            marginBottom: 6,
+          }}
+        >
+          <span
+            style={{
+              background: accent,
+              color: "#000",
+              borderRadius: "50%",
+              width: 20,
+              height: 20,
+              minWidth: 20,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: 11,
+              fontWeight: 700,
+              marginTop: 1,
+            }}
+          >
+            {i + 1}
+          </span>
+          <span style={{ color: text, fontSize: 14, lineHeight: 1.5 }}>{s}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function TraceTable({ headers, rows, result }) {
+  return (
+    <div style={{ marginTop: 12, overflowX: "auto" }}>
+      <table
+        style={{
+          width: "100%",
+          borderCollapse: "collapse",
+          fontSize: 13,
+          fontFamily: "'JetBrains Mono', monospace",
+        }}
+      >
+        <thead>
+          <tr>
+            {headers.map((h, i) => (
+              <th
+                key={i}
+                style={{
+                  background: "#0d1929",
+                  color: accent,
+                  padding: "8px 12px",
+                  textAlign: "left",
+                  border: `1px solid ${border}`,
+                  fontWeight: 700,
+                  letterSpacing: 1,
+                  fontSize: 12,
+                }}
+              >
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, i) => (
+            <tr
+              key={i}
+              style={{ background: i % 2 === 0 ? "#0a1120" : "#0c1525" }}
+            >
+              {row.map((cell, j) => (
+                <td
+                  key={j}
+                  style={{
+                    padding: "7px 12px",
+                    border: `1px solid ${border}`,
+                    color: j === 0 ? highlight : "#c9d8eb",
+                  }}
+                >
+                  {cell}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {result && (
+        <div
+          style={{
+            marginTop: 10,
+            background: "#001a0d",
+            border: `1px solid ${accent}`,
+            borderRadius: 6,
+            padding: "8px 14px",
+            color: accent,
+            fontWeight: 700,
+            fontSize: 14,
+            fontFamily: "'JetBrains Mono', monospace",
+          }}
+        >
+          ▶ {result}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function renderContent(item, idx) {
+  switch (item.type) {
+    case "definition":
+      return (
+        <div
+          key={idx}
+          style={{
+            background: "linear-gradient(135deg, #001a0d 0%, #0a1520 100%)",
+            border: `1px solid ${accent}`,
+            borderRadius: 10,
+            padding: "14px 18px",
+            marginBottom: 12,
+            color: text,
+            fontSize: 15,
+            lineHeight: 1.6,
+            fontStyle: "italic",
+          }}
+        >
+          📖 {item.text}
+        </div>
+      );
+    case "analogy":
+      return (
+        <div
+          key={idx}
+          style={{
+            background: "#0d1a2a",
+            border: `1px solid #1e4080`,
+            borderRadius: 8,
+            padding: "10px 16px",
+            color: "#93c5fd",
+            fontSize: 14,
+            marginBottom: 12,
+          }}
+        >
+          💡 {item.text}
+        </div>
+      );
+    case "text":
+      return (
+        <p
+          key={idx}
+          style={{
+            color: text,
+            fontSize: 14,
+            lineHeight: 1.65,
+            marginBottom: 12,
+          }}
+        >
+          {item.text}
+        </p>
+      );
+    case "properties":
+      return (
+        <ul key={idx} style={{ marginBottom: 12, paddingLeft: 0, listStyle: "none" }}>
+          {item.items.map((p, i) => (
+            <li
+              key={i}
+              style={{
+                color: text,
+                fontSize: 14,
+                padding: "5px 0",
+                borderBottom: `1px solid ${border}`,
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
+              }}
+            >
+              <span style={{ color: accent, fontSize: 18 }}>›</span> {p}
+            </li>
+          ))}
+        </ul>
+      );
+    case "adt_ops":
+      return (
+        <div key={idx} style={{ marginBottom: 12 }}>
+          {item.items.map((op, i) => (
+            <div
+              key={i}
+              style={{
+                display: "flex",
+                gap: 12,
+                padding: "8px 12px",
+                background: i % 2 === 0 ? "#0a1120" : "#0c1420",
+                borderLeft: `3px solid ${accent}`,
+                marginBottom: 4,
+                borderRadius: "0 6px 6px 0",
+                alignItems: "center",
+              }}
+            >
+              <code
+                style={{
+                  color: accent,
+                  fontSize: 14,
+                  minWidth: 140,
+                  fontFamily: "'JetBrains Mono', monospace",
+                }}
+              >
+                {op.op}
+              </code>
+              <span style={{ color: text, fontSize: 13 }}>{op.desc}</span>
+            </div>
+          ))}
+        </div>
+      );
+    case "code":
+      return (
+        <div key={idx} style={{ marginBottom: 16 }}>
+          {item.label && (
+            <div
+              style={{
+                color: dim,
+                fontSize: 12,
+                marginBottom: 4,
+                textTransform: "uppercase",
+                letterSpacing: 1,
+              }}
+            >
+              {item.label}
+            </div>
+          )}
+          <CodeBlock code={item.code} />
+        </div>
+      );
+    case "algo":
+      return (
+        <div
+          key={idx}
+          style={{
+            marginBottom: 20,
+            background: "#0d1520",
+            borderRadius: 10,
+            padding: 16,
+            border: `1px solid ${border}`,
+          }}
+        >
+          <div
+            style={{
+              color: "#fbbf24",
+              fontSize: 13,
+              fontWeight: 700,
+              marginBottom: 10,
+              textTransform: "uppercase",
+              letterSpacing: 1,
+            }}
+          >
+            {item.label}
+          </div>
+          {item.steps && <AlgoSteps steps={item.steps} />}
+          {item.code && (
+            <>
+              <div
+                style={{
+                  color: dim,
+                  fontSize: 11,
+                  marginTop: 12,
+                  marginBottom: 4,
+                  textTransform: "uppercase",
+                  letterSpacing: 1,
+                }}
+              >
+                Pseudo-code / C Implementation
+              </div>
+              <CodeBlock code={item.code} />
+            </>
+          )}
+        </div>
+      );
+    case "notations":
+      return (
+        <div
+          key={idx}
+          style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginBottom: 16 }}
+        >
+          {item.items.map((n, i) => (
+            <div
+              key={i}
+              style={{
+                background: ["#001a0d", "#0d1a00", "#00101a"][i],
+                border: `1px solid ${[accent, "#bef264", "#38bdf8"][i]}`,
+                borderRadius: 10,
+                padding: 14,
+                textAlign: "center",
+              }}
+            >
+              <div
+                style={{
+                  color: [accent, "#bef264", "#38bdf8"][i],
+                  fontWeight: 700,
+                  fontSize: 15,
+                  marginBottom: 6,
+                }}
+              >
+                {n.name}
+              </div>
+              <div style={{ color: dim, fontSize: 12, marginBottom: 8 }}>{n.desc}</div>
+              <code
+                style={{
+                  color: text,
+                  fontFamily: "'JetBrains Mono', monospace",
+                  fontSize: 16,
+                  fontWeight: 700,
+                }}
+              >
+                {n.example}
+              </code>
+            </div>
+          ))}
+        </div>
+      );
+    case "precedence_table":
+      return (
+        <div key={idx} style={{ marginBottom: 16 }}>
+          <div
+            style={{
+              color: "#fbbf24",
+              fontSize: 12,
+              fontWeight: 700,
+              marginBottom: 8,
+              textTransform: "uppercase",
+              letterSpacing: 1,
+            }}
+          >
+            {item.label}
+          </div>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+            <thead>
+              <tr>
+                {["Operator", "Precedence", "Associativity"].map((h) => (
+                  <th
+                    key={h}
+                    style={{
+                      background: "#0d1929",
+                      color: accent,
+                      padding: "8px 12px",
+                      textAlign: "left",
+                      border: `1px solid ${border}`,
+                      fontSize: 12,
+                      letterSpacing: 1,
+                    }}
+                  >
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {item.rows.map((r, i) => (
+                <tr key={i} style={{ background: i % 2 === 0 ? "#0a1120" : "#0c1525" }}>
+                  <td
+                    style={{
+                      padding: "7px 12px",
+                      border: `1px solid ${border}`,
+                      color: highlight,
+                      fontFamily: "monospace",
+                      fontWeight: 700,
+                    }}
+                  >
+                    {r.op}
+                  </td>
+                  <td style={{ padding: "7px 12px", border: `1px solid ${border}`, color: text }}>
+                    {r.prec}
+                  </td>
+                  <td style={{ padding: "7px 12px", border: `1px solid ${border}`, color: "#93c5fd" }}>
+                    {r.assoc}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    case "trace":
+      return (
+        <div key={idx} style={{ marginBottom: 20 }}>
+          <div
+            style={{
+              color: "#fbbf24",
+              fontSize: 12,
+              fontWeight: 700,
+              marginBottom: 8,
+              textTransform: "uppercase",
+              letterSpacing: 1,
+            }}
+          >
+            {item.label}
+          </div>
+          <TraceTable headers={item.headers} rows={item.rows} result={item.result} />
+        </div>
+      );
+    case "applications_list":
+      return (
+        <div
+          key={idx}
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr",
+            gap: 10,
+            marginBottom: 12,
+          }}
+        >
+          {item.items.map((a, i) => (
+            <div
+              key={i}
+              style={{
+                background: "#0d1520",
+                border: `1px solid ${border}`,
+                borderRadius: 8,
+                padding: "10px 14px",
+              }}
+            >
+              <div style={{ color: accent, fontWeight: 700, fontSize: 13, marginBottom: 4 }}>
+                {a.name}
+              </div>
+              <div style={{ color: dim, fontSize: 12 }}>{a.desc}</div>
+            </div>
+          ))}
+        </div>
+      );
+    case "complexity_table":
+      return (
+        <table key={idx} style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, marginBottom: 12 }}>
+          <thead>
+            <tr>
+              {["Operation", "Time Complexity", "Space Complexity"].map((h) => (
+                <th
+                  key={h}
+                  style={{
+                    background: "#0d1929",
+                    color: accent,
+                    padding: "8px 12px",
+                    textAlign: "left",
+                    border: `1px solid ${border}`,
+                    fontSize: 12,
+                    letterSpacing: 1,
+                  }}
+                >
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {item.rows.map((r, i) => (
+              <tr key={i} style={{ background: i % 2 === 0 ? "#0a1120" : "#0c1525" }}>
+                <td style={{ padding: "7px 12px", border: `1px solid ${border}`, color: text }}>
+                  {r.op}
+                </td>
+                <td
+                  style={{
+                    padding: "7px 12px",
+                    border: `1px solid ${border}`,
+                    color: "#4ade80",
+                    fontFamily: "monospace",
+                    fontWeight: 700,
+                  }}
+                >
+                  {r.time}
+                </td>
+                <td
+                  style={{
+                    padding: "7px 12px",
+                    border: `1px solid ${border}`,
+                    color: "#60a5fa",
+                    fontFamily: "monospace",
+                    fontWeight: 700,
+                  }}
+                >
+                  {r.space}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      );
+    case "tips":
+      return (
+        <div key={idx}>
+          {item.items.map((tip, i) => (
+            <div
+              key={i}
+              style={{
+                display: "flex",
+                gap: 10,
+                padding: "8px 0",
+                borderBottom: `1px solid ${border}`,
+                alignItems: "flex-start",
+              }}
+            >
+              <span style={{ color: "#fbbf24", fontSize: 16, minWidth: 20 }}>★</span>
+              <span style={{ color: text, fontSize: 13, lineHeight: 1.5 }}>{tip}</span>
+            </div>
+          ))}
+        </div>
+      );
+    default:
+      return null;
+  }
+}
+
+export default function App() {
+  const [active, setActive] = useState("intro");
+
+  const activeSection = sections.find((s) => s.id === active);
+
+  return (
+    <div
+      style={{
+        background: bg,
+        minHeight: "100vh",
+        fontFamily: "'Segoe UI', sans-serif",
+        display: "flex",
+        flexDirection: "column",
+      }}
+    >
+      {/* Header */}
+      <div
+        style={{
+          background: "linear-gradient(90deg, #001a0d 0%, #0a0e1a 50%, #001a0d 100%)",
+          borderBottom: `1px solid ${accent}`,
+          padding: "16px 24px",
+          textAlign: "center",
+        }}
+      >
+        <div style={{ color: accent, fontSize: 11, letterSpacing: 4, marginBottom: 4 }}>
+          FY ENGINEERING · SEM 2 · DATA STRUCTURES
+        </div>
+        <h1
+          style={{
+            color: text,
+            fontSize: 26,
+            fontWeight: 800,
+            margin: 0,
+            letterSpacing: 1,
+          }}
+        >
+          STACK{" "}
+          <span
+            style={{
+              color: accent,
+              fontFamily: "'JetBrains Mono', monospace",
+            }}
+          >
+            [ LIFO ]
+          </span>
+        </h1>
+        <div style={{ color: dim, fontSize: 12, marginTop: 4 }}>
+          Complete Chapter · All Algorithms · Pseudo-codes · Exam Ready
+        </div>
+      </div>
+
+      <div style={{ display: "flex", flex: 1 }}>
+        {/* Sidebar */}
+        <div
+          style={{
+            width: 220,
+            minWidth: 220,
+            background: "#0a0f1c",
+            borderRight: `1px solid ${border}`,
+            padding: "12px 0",
+            overflowY: "auto",
+          }}
+        >
+          {sections.map((s) => (
+            <button
+              key={s.id}
+              onClick={() => setActive(s.id)}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
+                width: "100%",
+                background: active === s.id ? "#001a0d" : "transparent",
+                border: "none",
+                borderLeft: `3px solid ${active === s.id ? accent : "transparent"}`,
+                color: active === s.id ? accent : dim,
+                padding: "10px 16px",
+                cursor: "pointer",
+                textAlign: "left",
+                fontSize: 12.5,
+                fontWeight: active === s.id ? 700 : 400,
+                transition: "all 0.15s",
+                lineHeight: 1.3,
+              }}
+            >
+              <span style={{ fontSize: 16 }}>{s.icon}</span>
+              <span>{s.title.replace(/^\d+\.\s/, "")}</span>
+            </button>
+          ))}
+        </div>
+
+        {/* Main Content */}
+        <div
+          style={{
+            flex: 1,
+            padding: "24px 28px",
+            overflowY: "auto",
+          }}
+        >
+          {activeSection && (
+            <>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 12,
+                  marginBottom: 20,
+                  paddingBottom: 14,
+                  borderBottom: `1px solid ${border}`,
+                }}
+              >
+                <span style={{ fontSize: 28 }}>{activeSection.icon}</span>
+                <h2 style={{ color: text, margin: 0, fontSize: 20, fontWeight: 800 }}>
+                  {activeSection.title}
+                </h2>
+              </div>
+              {activeSection.content.map((item, idx) => renderContent(item, idx))}
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Nav Footer */}
+      <div
+        style={{
+          borderTop: `1px solid ${border}`,
+          background: "#090d18",
+          padding: "10px 24px",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}
+      >
+        <button
+          onClick={() => {
+            const idx = sections.findIndex((s) => s.id === active);
+            if (idx > 0) setActive(sections[idx - 1].id);
+          }}
+          style={{
+            background: "transparent",
+            border: `1px solid ${border}`,
+            color: dim,
+            padding: "6px 16px",
+            borderRadius: 6,
+            cursor: "pointer",
+            fontSize: 13,
+          }}
+        >
+          ← Prev
+        </button>
+        <span style={{ color: dim, fontSize: 12 }}>
+          {sections.findIndex((s) => s.id === active) + 1} / {sections.length}
+        </span>
+        <button
+          onClick={() => {
+            const idx = sections.findIndex((s) => s.id === active);
+            if (idx < sections.length - 1) setActive(sections[idx + 1].id);
+          }}
+          style={{
+            background: accent,
+            border: "none",
+            color: "#000",
+            padding: "6px 16px",
+            borderRadius: 6,
+            cursor: "pointer",
+            fontSize: 13,
+            fontWeight: 700,
+          }}
+        >
+          Next →
+        </button>
+      </div>
+    </div>
+  );
+}
